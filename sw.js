@@ -1,4 +1,4 @@
-const CACHE_NAME = "aj-kitchen-v2";
+const CACHE_NAME = "aj-kitchen-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,8 @@ const CORE_ASSETS = [
   "./api.js",
   "./app.js",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
