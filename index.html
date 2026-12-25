@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0A09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>A &amp; J's Kitchen</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-monogram">A&amp;J</div>
+      <div>
+        <div class="brand-title">A &amp; J's Kitchen</div>
+        <div class="brand-subtitle">House Menu &amp; Pantry</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div id="syncPill" class="sync-pill">
+        <span class="sync-dot"></span>
+        <span id="syncLabel">Demo</span>
+      </div>
+      <button id="openSettingsBtn" class="icon-btn" aria-label="Settings" title="Sync & Passcode Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- TAB 1: MENU -->
+    <section id="viewMenu" class="view active">
+      <div class="search-wrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Search dishes or flavor notes..." />
+      </div>
+
+      <div id="categoryRail" class="category-rail"></div>
+      <div id="recipeGrid" class="recipe-grid"></div>
+    </section>
+
+    <!-- TAB 2: ADD / EDIT RECIPE -->
+    <section id="viewAdd" class="view">
+      <h1 id="addViewHeading" class="section-heading">Add to the Menu</h1>
+      <p class="section-sub">Drop a screenshot, snap a cookbook page, paste a link, or type it in—we'll format it for your TCL TV.</p>
+
+      <!-- AI Capture Card -->
+      <div class="capture-box" id="aiCaptureBox">
+        <div class="capture-tabs">
+          <button type="button" class="capture-tab active" data-capture="image">Screenshot / Photo</button>
+          <button type="button" class="capture-tab" data-capture="text">Paste Text</button>
+          <button type="button" class="capture-tab" data-capture="url">Recipe URL</button>
+        </div>
+
+        <div id="captureImagePane">
+          <label class="upload-drop" for="aiImageInput">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#D4A574" stroke-width="1.8">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <strong id="aiImageLabel">Tap to pick a screenshot or snap a recipe photo</strong>
+            <span style="font-size:12px;">Gemini AI extracts title, flavor highlights, ingredients &amp; steps</span>
+          </label>
+          <input id="aiImageInput" type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div id="captureTextPane" class="hidden">
+          <textarea id="aiTextInput" rows="4" placeholder="Paste any recipe text, notes, or message here..." style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#12100e;color:#f5f0eb;font-family:inherit;font-size:14px;"></textarea>
+        </div>
+
+        <div id="captureUrlPane" class="hidden">
+          <input id="aiUrlInput" type="url" placeholder="https://..." style="width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:#12100e;color:#f5f0eb;font-family:inherit;font-size:14px;" />
+        </div>
+
+        <button id="runAiExtractBtn" type="button" class="btn btn-gold btn-full" style="margin-top:12px;">
+          ✨ Extract Recipe with AI
+        </button>
+      </div>
+
+      <!-- Structured Recipe Form -->
+      <form id="recipeForm" class="form-card">
+        <input type="hidden" id="editRecipeId" />
+
+        <div class="field">
+          <label for="fTitle">Dish Name</label>
+          <input id="fTitle" type="text" required placeholder="e.g., Brown Butter Sage Gnocchi" />
+        </div>
+
+        <div class="field">
+          <label for="fCategory">Category</label>
+          <select id="fCategory" required></select>
+        </div>
+
+        <div class="field">
+          <label for="fHighlights">Flavorable Highlights (comma-separated, shown on TV menu)</label>
+          <input id="fHighlights" type="text" placeholder="brown butter, crispy sage, roasted garlic, parmigiano" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fPrep">Prep (min)</label>
+            <input id="fPrep" type="number" min="0" placeholder="10" />
+          </div>
+          <div class="field">
+            <label for="fCook">Cook (min)</label>
+            <input id="fCook" type="number" min="0" placeholder="15" />
+          </div>
+          <div class="field">
+            <label for="fServings">Servings</label>
+            <input id="fServings" type="number" min="1" placeholder="2" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Dish Photos (shown on TV hero &amp; gallery)</label>
+          <div id="formPhotoStrip" class="photo-strip"></div>
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <label class="btn btn-outline btn-sm" for="dishPhotoUpload" style="cursor:pointer;">+ Upload / Snap Photo</label>
+            <input id="dishPhotoUpload" type="file" accept="image/*" multiple class="hidden" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fIngredients">Full Ingredients (one per line: qty unit name | Aisle)</label>
+          <textarea id="fIngredients" rows="6" placeholder="1 lb potato gnocchi | Pantry&#10;6 tbsp unsalted butter | Dairy&#10;3 cloves garlic | Produce"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="fInstructions">Instructions (one step per line)</label>
+          <textarea id="fInstructions" rows="6" placeholder="Bring salted water to a boil.&#10;Brown butter with sage leaves until nutty."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="fSource">Source Note (optional)</label>
+          <input id="fSource" type="text" placeholder="e.g., Mom's recipe card, NYT Cooking" />
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button type="submit" class="btn btn-gold" style="flex:1;">Save to A &amp; J's Kitchen</button>
+          <button id="resetFormBtn" type="button" class="btn btn-outline">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB 3: GROCERY LIST -->
+    <section id="viewGrocery" class="view">
+      <div class="grocery-header-card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <h1 class="section-heading" style="margin:0;">Grocery List</h1>
+          <span id="groceryProgress" style="font-size:12px;color:var(--gold-bright);font-weight:600;">0 items</span>
+        </div>
+        <div id="groceryMealsRow" class="grocery-meals-row"></div>
+        <div class="grocery-actions">
+          <button id="shareGroceryBtn" class="btn btn-gold btn-sm">Share List</button>
+          <button id="copyGroceryBtn" class="btn btn-outline btn-sm">Copy Text</button>
+          <button id="clearGroceryBtn" class="btn btn-danger btn-sm">Clear All</button>
+        </div>
+      </div>
+
+      <form id="quickAddForm" class="quick-add-bar">
+        <input id="quickAddInput" type="text" placeholder="Add extra item (e.g., paper towels, oat milk)..." />
+        <button type="submit" class="btn btn-outline btn-sm">+ Add</button>
+      </form>
+
+      <div id="groceryItemsContainer"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="viewMenu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+        <path d="M3 6h18M3 12h18M3 18h18"></path>
+      </svg>
+      <span>Menu</span>
+    </button>
+    <button class="nav-item" data-tab="viewAdd">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="9"></circle>
+        <line x1="12" y1="8" x2="12" y2="16"></line>
+        <line x1="8" y1="12" x2="16" y2="12"></line>
+      </svg>
+      <span>Add Recipe</span>
+    </button>
+    <button class="nav-item" data-tab="viewGrocery">
+      <span id="groceryNavBadge" class="nav-badge hidden">0</span>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+      </svg>
+      <span>Grocery</span>
+    </button>
+  </nav>
+
+  <!-- Recipe Detail Modal -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="detail-hero">
+        <img id="detailHeroImg" src="" alt="" />
+        <button id="closeDetailBtn" class="detail-close" aria-label="Close">✕</button>
+      </div>
+      <div id="detailPhotoThumbs" class="photo-strip" style="padding:10px 20px 0;"></div>
+      <div class="detail-content">
+        <div id="detailCategory" style="font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:700;"></div>
+        <h2 id="detailTitle" class="section-heading" style="margin:4px 0 8px;"></h2>
+        <div id="detailHighlights" class="card-flavors" style="margin-bottom:14px;"></div>
+        <div id="detailMeta" class="card-meta" style="margin-bottom:16px;"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <button id="detailBagBtn" class="btn btn-gold btn-sm" style="flex:1;"></button>
+          <button id="detailEditBtn" class="btn btn-outline btn-sm">Edit</button>
+          <button id="detailDeleteBtn" class="btn btn-danger btn-sm">Delete</button>
+        </div>
+
+        <h3 class="detail-section-title">Ingredients</h3>
+        <ul id="detailIngredients" class="ing-list"></ul>
+
+        <h3 class="detail-section-title">Instructions</h3>
+        <ol id="detailInstructions" class="step-list"></ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-sheet" style="padding:22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 class="section-heading" style="margin:0;">Sync &amp; Household Passcode</h2>
+        <button id="closeSettingsBtn" class="icon-btn">✕</button>
+      </div>
+      <p class="section-sub">Leave blank to use offline Demo Mode. Enter your Supabase details to sync live with your TCL TV and unlock Gemini AI extraction.</p>
+
+      <form id="settingsForm" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="field">
+          <label for="sUrl">Supabase Project URL</label>
+          <input id="sUrl" type="url" placeholder="https://xxxx.supabase.co" />
+        </div>
+        <div class="field">
+          <label for="sKey">Supabase Anon Key</label>
+          <input id="sKey" type="text" placeholder="eyJhbGciOi..." />
+        </div>
+        <div class="field">
+          <label for="sPasscode">Household Passcode</label>
+          <input id="sPasscode" type="password" placeholder="kitchen2026" />
+        </div>
+        <button type="submit" class="btn btn-gold btn-full">Save &amp; Sync</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
