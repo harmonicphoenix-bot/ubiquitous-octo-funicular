@@ -74,10 +74,11 @@
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <polyline points="21 15 16 10 5 21"></polyline>
             </svg>
-            <strong id="aiImageLabel">Tap to pick a screenshot or snap a recipe photo</strong>
-            <span style="font-size:12px;">Gemini AI extracts title, flavor highlights, ingredients &amp; steps</span>
+            <strong id="aiImageLabel">Tap to pick 1 or more screenshots / recipe photos</strong>
+            <span style="font-size:12px;">Select multiple pages at once — Gemini AI combines them into one recipe</span>
           </label>
-          <input id="aiImageInput" type="file" accept="image/*" class="hidden" />
+          <input id="aiImageInput" type="file" accept="image/*" multiple class="hidden" />
+          <div id="aiImageStrip" class="photo-strip" style="margin-top:10px;"></div>
         </div>
 
         <div id="captureTextPane" class="hidden">
@@ -258,7 +259,8 @@
         </div>
         <div class="field">
           <label for="sPasscode">Household Passcode</label>
-          <input id="sPasscode" type="password" placeholder="kitchen2026" />
+          <input id="sPasscode" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="kitchen2026" />
+          <span id="settingsStatus" style="font-size:12px;color:var(--text-secondary);"></span>
         </div>
         <button type="submit" class="btn btn-gold btn-full">Save &amp; Sync</button>
       </form>

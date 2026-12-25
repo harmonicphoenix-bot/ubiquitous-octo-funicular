@@ -25,7 +25,7 @@ const state = {
   searchQuery: "",
   activeDetailId: null,
   captureMode: "image",
-  pendingAiFile: null,
+  pendingAiFiles: [],
   formPhotos: [],
 };
 
@@ -367,13 +367,41 @@ function populateForm(recipe) {
   renderFormPhotos();
 }
 
+function renderAiImages() {
+  const strip = $("aiImageStrip");
+  if (!strip) return;
+  if (state.pendingAiFiles.length === 0) {
+    strip.innerHTML = "";
+    $("aiImageLabel").textContent = "Tap to pick 1 or more screenshots / recipe photos";
+    return;
+  }
+  $("aiImageLabel").textContent = `${state.pendingAiFiles.length} screenshot${state.pendingAiFiles.length > 1 ? "s" : ""} selected (tap to add more)`;
+  strip.innerHTML = state.pendingAiFiles
+    .map(
+      (item, idx) => `<div class="photo-thumb">
+        <img src="${escapeHtml(item.previewUrl)}" alt="Recipe screenshot ${idx + 1}" />
+        <button type="button" class="photo-remove" data-ai-idx="${idx}">✕</button>
+      </div>`
+    )
+    .join("");
+  strip.querySelectorAll("[data-ai-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.aiIdx);
+      const [removed] = state.pendingAiFiles.splice(idx, 1);
+      if (removed?.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+      renderAiImages();
+    });
+  });
+}
+
 function resetForm() {
   $("recipeForm").reset();
   $("editRecipeId").value = "";
   $("addViewHeading").textContent = "Add to the Menu";
   state.formPhotos = [];
-  state.pendingAiFile = null;
-  $("aiImageLabel").textContent = "Tap to pick a screenshot or snap a recipe photo";
+  state.pendingAiFiles.forEach((f) => f.previewUrl && URL.revokeObjectURL(f.previewUrl));
+  state.pendingAiFiles = [];
+  renderAiImages();
   renderFormPhotos();
 }
 
@@ -472,11 +500,12 @@ function initEvents() {
   });
 
   $("aiImageInput").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      state.pendingAiFile = file;
-      $("aiImageLabel").textContent = `Selected: ${file.name}`;
+    const picked = [...(e.target.files || [])];
+    for (const file of picked) {
+      state.pendingAiFiles.push({ file, previewUrl: URL.createObjectURL(file) });
     }
+    e.target.value = "";
+    renderAiImages();
   });
 
   $("runAiExtractBtn").addEventListener("click", async () => {
@@ -485,7 +514,7 @@ function initEvents() {
     btn.textContent = "Extracting recipe...";
     try {
       const extracted = await extractRecipeWithAI({
-        file: state.captureMode === "image" ? state.pendingAiFile : null,
+        files: state.captureMode === "image" ? state.pendingAiFiles.map((x) => x.file) : [],
         text: state.captureMode === "text" ? $("aiTextInput").value : "",
         url: state.captureMode === "url" ? $("aiUrlInput").value : "",
       });
@@ -621,6 +650,7 @@ function initEvents() {
     $("sUrl").value = cfg.supabaseUrl;
     $("sKey").value = cfg.supabaseAnonKey;
     $("sPasscode").value = cfg.passcode;
+    $("settingsStatus").textContent = "";
     $("settingsModal").classList.add("open");
   });
   $("closeSettingsBtn").addEventListener("click", () => $("settingsModal").classList.remove("open"));
@@ -630,20 +660,27 @@ function initEvents() {
   $("settingsForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const cfg = {
-      supabaseUrl: $("sUrl").value,
-      supabaseAnonKey: $("sKey").value,
-      passcode: $("sPasscode").value,
+      supabaseUrl: $("sUrl").value.trim(),
+      supabaseAnonKey: $("sKey").value.trim(),
+      passcode: $("sPasscode").value.trim(),
     };
-    saveConfig(cfg);
-    if (isCloudConfigured(cfg) && cfg.passcode) {
+    const statusEl = $("settingsStatus");
+    if (isCloudConfigured(cfg)) {
+      statusEl.style.color = "var(--gold)";
+      statusEl.textContent = "Verifying passcode...";
       const ok = await verifyPasscode(cfg);
       if (!ok) {
-        showToast("Warning: Passcode did not verify");
+        statusEl.style.color = "var(--danger)";
+        statusEl.textContent = "Passcode did not match Supabase. Double-check spelling (default: kitchen2026).";
+        return;
       }
+      statusEl.style.color = "var(--success)";
+      statusEl.textContent = "Passcode verified!";
     }
+    saveConfig(cfg);
     $("settingsModal").classList.remove("open");
     await refreshAll();
-    showToast(isCloudConfigured(cfg) ? "Connected to Supabase!" : "Switched to Demo Mode");
+    showToast(isCloudConfigured(cfg) ? "Connected & passcode verified!" : "Switched to Demo Mode");
   });
 
   // Deep-link support (e.g., QR code from TCL TV opens #grocery)

@@ -196,10 +196,20 @@ export async function deleteRecipe(recipeId) {
     `${cfg.supabaseUrl}/rest/v1/recipes?id=eq.${encodeURIComponent(recipeId)}`,
     {
       method: "DELETE",
-      headers: headersFor(cfg),
+      headers: headersFor(cfg, { Prefer: "return=representation" }),
     }
   );
-  if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? "Invalid household passcode" : `Delete failed (${res.status})`);
+  if (!res.ok) {
+    throw new Error(
+      res.status === 401 || res.status === 403
+        ? "Invalid household passcode — check Settings"
+        : `Delete failed (${res.status})`
+    );
+  }
+  const deleted = await res.json().catch(() => []);
+  if (!Array.isArray(deleted) || deleted.length === 0) {
+    throw new Error("Could not delete — check your Household Passcode in Settings");
+  }
 }
 
 export async function uploadRecipePhoto(file) {
@@ -232,8 +242,10 @@ export async function uploadRecipePhoto(file) {
   return `${cfg.supabaseUrl}/storage/v1/object/public/recipe-photos/${filename}`;
 }
 
-export async function extractRecipeWithAI({ file, text, url }) {
+export async function extractRecipeWithAI({ files = [], file, text, url }) {
   const cfg = loadConfig();
+  const imageFiles = files.length > 0 ? files : file ? [file] : [];
+
   if (!isCloudConfigured(cfg)) {
     // Smart offline heuristic fallback when testing in Demo Mode before Supabase is connected
     if (text && text.trim()) {
@@ -263,10 +275,16 @@ export async function extractRecipeWithAI({ file, text, url }) {
   }
 
   const body = {};
-  if (file) {
-    const compressed = await compressImageFile(file, 1600, 0.85);
-    body.imageBase64 = compressed.base64;
-    body.mimeType = compressed.mimeType;
+  if (imageFiles.length > 0) {
+    const compressedList = [];
+    for (const f of imageFiles) {
+      const compressed = await compressImageFile(f, 1600, 0.85);
+      compressedList.push({ base64: compressed.base64, mimeType: compressed.mimeType });
+    }
+    body.images = compressedList;
+    // Keep backwards compatibility if Edge Function hasn't been redeployed yet
+    body.imageBase64 = compressedList[0].base64;
+    body.mimeType = compressedList[0].mimeType;
   }
   if (text) body.text = text;
   if (url) body.url = url;
@@ -277,8 +295,11 @@ export async function extractRecipeWithAI({ file, text, url }) {
     body: JSON.stringify(body),
   });
 
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401) {
+      throw new Error("Invalid household passcode — open Settings (gear icon) and verify your passcode");
+    }
     throw new Error(data.error || `AI extraction failed (${res.status})`);
   }
   return data;
