@@ -940,7 +940,10 @@ body {
   pointer-events: none;
   transition: all 0.25s ease;
   z-index: 90;
-  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
 }
 
 .toast.show {
