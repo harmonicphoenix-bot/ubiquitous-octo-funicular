@@ -4,13 +4,19 @@ import { SAMPLE_RECIPES } from "./sample-data.js";
 const LOCAL_RECIPES_KEY = "aj_kitchen_local_recipes_v1";
 const LOCAL_GROCERY_KEY = "aj_kitchen_local_grocery_v1";
 
+function isJwtKey(key = "") {
+  return key.split(".").length === 3;
+}
+
 function headersFor(cfg, extra = {}) {
   const h = {
     apikey: cfg.supabaseAnonKey,
-    Authorization: `Bearer ${cfg.supabaseAnonKey}`,
     "Content-Type": "application/json",
     ...extra,
   };
+  if (isJwtKey(cfg.supabaseAnonKey)) {
+    h.Authorization = `Bearer ${cfg.supabaseAnonKey}`;
+  }
   if (cfg.passcode) {
     h["x-kitchen-passcode"] = cfg.passcode;
   }
@@ -204,16 +210,19 @@ export async function uploadRecipePhoto(file) {
     return compressed.dataUrl;
   }
   const filename = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const uploadHeaders = {
+    apikey: cfg.supabaseAnonKey,
+    "x-kitchen-passcode": cfg.passcode || "",
+    "Content-Type": "image/jpeg",
+  };
+  if (isJwtKey(cfg.supabaseAnonKey)) {
+    uploadHeaders.Authorization = `Bearer ${cfg.supabaseAnonKey}`;
+  }
   const res = await fetch(
     `${cfg.supabaseUrl}/storage/v1/object/recipe-photos/${filename}`,
     {
       method: "POST",
-      headers: {
-        apikey: cfg.supabaseAnonKey,
-        Authorization: `Bearer ${cfg.supabaseAnonKey}`,
-        "x-kitchen-passcode": cfg.passcode || "",
-        "Content-Type": "image/jpeg",
-      },
+      headers: uploadHeaders,
       body: compressed.blob,
     }
   );
