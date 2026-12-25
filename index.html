@@ -251,15 +251,15 @@
       <form id="settingsForm" style="display:flex;flex-direction:column;gap:14px;">
         <div class="field">
           <label for="sUrl">Supabase Project URL</label>
-          <input id="sUrl" type="url" placeholder="https://xxxx.supabase.co" />
+          <input id="sUrl" type="url" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
         </div>
         <div class="field">
           <label for="sKey">Supabase Anon Key</label>
-          <input id="sKey" type="text" placeholder="eyJhbGciOi..." />
+          <input id="sKey" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
         </div>
         <div class="field">
           <label for="sPasscode">Household Passcode</label>
-          <input id="sPasscode" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="Enter household passcode" />
+          <input id="sPasscode" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" />
           <span id="settingsStatus" style="font-size:12px;color:var(--text-secondary);"></span>
         </div>
         <button type="submit" class="btn btn-gold btn-full">Save &amp; Sync</button>
