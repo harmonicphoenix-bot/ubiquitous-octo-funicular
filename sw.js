@@ -1,4 +1,4 @@
-const CACHE_NAME = "aj-kitchen-v8";
+const CACHE_NAME = "aj-kitchen-v9";
 const CORE_ASSETS = [
   "./",
   "./index.html",
