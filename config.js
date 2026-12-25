@@ -2,8 +2,8 @@
 // You can either hardcode your Supabase project values here before hosting,
 // OR enter them directly inside the app's Settings drawer on your phone.
 export const DEFAULT_CONFIG = {
-  supabaseUrl: "https://iygzxwvlvdnhpqjjgxjf.supabase.co", // e.g. "https://your-project-id.supabase.co"
-  supabaseAnonKey: "sb_publishable_UnZN42HAOBMvHLpeGQpiYw_uXOGd9Fx", // e.g. "eyJhbGciOi..."
+  supabaseUrl: "",
+  supabaseAnonKey: "",
 };
 
 const STORAGE_KEY = "aj_kitchen_config_v1";
