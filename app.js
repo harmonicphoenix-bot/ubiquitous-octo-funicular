@@ -671,7 +671,7 @@ function initEvents() {
       const ok = await verifyPasscode(cfg);
       if (!ok) {
         statusEl.style.color = "var(--danger)";
-        statusEl.textContent = "Passcode did not match Supabase. Double-check spelling (default: kitchen2026).";
+        statusEl.textContent = "Passcode did not match. Double-check your household passcode.";
         return;
       }
       statusEl.style.color = "var(--success)";
